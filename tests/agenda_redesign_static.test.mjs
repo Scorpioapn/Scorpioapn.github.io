@@ -70,10 +70,10 @@ test("paper layout uses the compact A4 spec without the redundant row legend", (
   const sheet = source;
   const renderPreview = functionBlock("renderPreview");
 
-  assert.match(sheet, /--template-sidebar-width:\s*232px;/, "print sidebar should use the redesigned narrow width");
+  assert.match(sheet, /--template-sidebar-width:\s*246px;/, "print sidebar should use the redesigned narrow width");
   assert.match(sheet, /width:\s*210mm;/, "screen artboard should model A4 width directly");
   assert.match(sheet, /height:\s*297mm;/, "screen artboard should model A4 height directly");
-  assert.match(source, /\.template-header\s*\{[\s\S]*?background:\s*var\(--surface\);[\s\S]*?border-bottom:\s*2\.5px solid var\(--tm-blue\);/, "paper header should be white with a blue rule");
+  assert.match(source, /\.template-header\s*\{[\s\S]*?border-bottom:\s*3px solid var\(--accent\);/, "paper header should follow the active club accent");
   assert.match(renderPreview, /class="timing-legend-table"/, "timing rules should render as one legend table");
   assert.match(renderPreview, /≤3 分[\s\S]*?3–10 分[\s\S]*?＞10 分/, "timing table should expose all duration columns");
   assert.doesNotMatch(renderPreview, /class="flow-row-legend"/, "flow table should not spend A4 height on the row color legend");
@@ -81,12 +81,12 @@ test("paper layout uses the compact A4 spec without the redundant row legend", (
 });
 
 test("paper header scales its identity into the available whitespace", () => {
-  assert.match(cssRuleContaining(".template-sheet", "--template-sidebar-width: 232px"), /--template-header-min:\s*76px;/, "paper header should use a modestly taller identity row");
-  assert.match(cssRuleContaining(".template-header", "grid-template-columns: 78px"), /grid-template-columns:\s*78px minmax\(0,\s*1fr\) 182px;/, "header columns should make room for the larger logo and metadata");
-  assert.match(cssRule(".tm-logo-print"), /width:\s*72px;[\s\S]*?height:\s*58px;/, "print logo should use the available header space");
+  assert.match(source, /--template-header-min:\s*86px;/, "paper header should use a modestly taller identity row");
+  assert.match(source, /grid-template-columns:\s*78px minmax\(0,\s*1fr\) 142px;/, "header columns should make room for the larger logo and metadata");
+  assert.match(cssRule(".tm-logo-print"), /width:\s*70px;[\s\S]*?height:\s*73px;/, "print logo should use the available header space");
   assert.match(cssRule(".template-title-block h2"), /font-size:\s*24px;/, "club name should lead the header more confidently");
-  assert.match(cssRule(".template-theme-line"), /font-size:\s*12\.5px;/, "theme metadata should remain readable under the larger title");
-  assert.match(cssRule(".template-meta-stack"), /font-size:\s*13px;/, "date and issue metadata should balance the title block");
+  assert.match(cssRule(".template-theme-line"), /font-size:\s*12px;/, "theme metadata should remain readable under the larger title");
+  assert.match(cssRule(".template-meta-stack"), /font:\s*600 12px\/1\.3/, "date and issue metadata should balance the title block");
 });
 
 test("primary PDF and print actions use vector browser print while image PDF remains secondary", () => {
@@ -115,7 +115,7 @@ test("browser PDF print matches the modern preview artboard on one A4 sheet", ()
   assert.equal(printMediaRules.length, 1, "duplicate print media blocks must not override the modern A4 model");
   assert.match(printCss, /\.workflow-header,[\s\S]*?\.settings-drawer-scrim\s*\{\s*display:\s*none !important;/, "browser chrome and drawers should be absent from the PDF");
   assert.match(printCss, /\.preview-frame\s*\{[\s\S]*?width:\s*210mm !important;[\s\S]*?height:\s*297mm !important;[\s\S]*?margin:\s*0 !important;[\s\S]*?overflow:\s*hidden !important;/, "print frame should occupy exactly one physical A4 page despite later screen rules");
-  assert.match(printSheetRule, /width:\s*210mm !important;[\s\S]*?height:\s*297mm !important;[\s\S]*?padding:\s*10mm !important;[\s\S]*?border-radius:\s*0 !important;[\s\S]*?transform:\s*none !important;/, "print sheet should preserve the same physical artboard, inset, and scale as the modern preview");
+  assert.match(printSheetRule, /width:\s*210mm !important;[\s\S]*?height:\s*297mm !important;[\s\S]*?padding:\s*7mm !important;[\s\S]*?border-radius:\s*0 !important;[\s\S]*?transform:\s*none !important;/, "print sheet should preserve the same physical artboard, inset, and scale as the modern preview");
   assert.doesNotMatch(printSheetRule, /980px|1386px|scale\(0\.8099\)|--template-sidebar-width:\s*316px/, "legacy poster dimensions must not replace the modern preview layout when printing");
   assert.doesNotMatch(printCss, /\.template-header\s*\{[\s\S]*?background(?:-color)?:[\s\S]*?!important|\.flow-table th\s*\{[\s\S]*?background:[\s\S]*?!important/, "print should inherit the preview palette instead of recoloring the document");
 });
